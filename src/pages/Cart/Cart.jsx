@@ -1,29 +1,33 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import React, { useEffect, useState } from "react";
+import React, { useContext } from "react";
 import { FaTrash, FaPlus, FaMinus } from "react-icons/fa";
+import { CartContext } from "../../context/CartContext";
 
 export default function Cart() {
-  const [cart, setCart] = useState([]);
+  // const [cart, setCart] = useState([]);
+   const {items,setItems}=useContext(CartContext);
+    console.log(items,setItems);
 
-  useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("cart")) || [];
-    setCart(stored);
-  }, []);
+  // useEffect(() => {
+  //   const stored = JSON.parse(localStorage.getItem("cart")) || [];
+  //   setCart(stored);
+  // }, []);
+//   const updateCart = (updatedCart) => {
+   // setCart(updatedCart);
+    // localStorage.setItem("cart", JSON.stringify(updatedCart));}
 
   const updateCart = (updatedCart) => {
-    setCart(updatedCart);
-    localStorage.setItem("cart", JSON.stringify(updatedCart));
+    setItems(updatedCart);
   };
 
   const increaseQuantity = (id) => {
-    const updated = cart.map((item) =>
+    const updated = items.map((item) =>
       item.id === id ? { ...item, quantity: item.quantity + 1 } : item
     );
     updateCart(updated);
   };
-
   const decreaseQuantity = (id) => {
-    const updated = cart
+    const updated = items
       .map((item) =>
         item.id === id && item.quantity > 1
           ? { ...item, quantity: item.quantity - 1 }
@@ -34,11 +38,11 @@ export default function Cart() {
   };
 
   const deleteItem = (id) => {
-    const updated = cart.filter((item) => item.id !== id);
+    const updated = items.filter((item) => item.id !== id);
     updateCart(updated);
   };
 
-  const totalAmount = cart.reduce(
+  const totalAmount = items.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
@@ -60,8 +64,8 @@ export default function Cart() {
           </tr>
         </thead>
         <tbody>
-          {cart.length > 0 ? (
-            cart.map((item) => (
+          {items.length > 0 ? (
+            items.map((item) => (
               <tr key={item.id} className="text-center border">
                 <td className="py-2">{item.id}</td>
                 <td className="py-2 flex justify-center">
@@ -113,7 +117,7 @@ export default function Cart() {
             </tr>
           )}
         </tbody>
-        {cart.length > 0 && (
+        {items.length > 0 && (
           <tfoot>
             <tr className="bg-amber-100 font-bold text-center">
               <td colSpan="5" className="py-3 text-lg">
@@ -127,7 +131,7 @@ export default function Cart() {
         )}
       </table>
      </div>
-      {cart.length > 0 && (
+      {items.length > 0 && (
         <div className="flex justify-end mt-6">
           <button className="bg-amber-500 hover:bg-amber-600 text-white px-6 py-2 rounded-md font-semibold shadow-md transition">
             Proceed to Payment

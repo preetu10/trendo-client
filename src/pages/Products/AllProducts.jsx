@@ -1,12 +1,15 @@
 /* eslint-disable react-hooks/set-state-in-effect */
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import SectionHeader from "../../layout/SectionHeader";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { FaDollarSign, FaShoppingCart, FaStar } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { CartContext } from "../../context/CartContext";
 
 export default function AllProducts() {
+    const cartItems=useContext(CartContext);
+    console.log(cartItems);
   const [products, setProducts] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -56,18 +59,31 @@ export default function AllProducts() {
     setFilteredProducts(updated);
   }, [selectedCategory, sortOption, searchTerm, products]);
 
-  const addToCart = (product) => {
-    const stored = JSON.parse(localStorage.getItem("cart")) || [];
-    const exists = stored.find((item) => item.id === product.id);
-    if (exists) {
-      exists.quantity += 1;
-    } else {
-      stored.push({ ...product, quantity: 1 });
-    }
-    localStorage.setItem("cart", JSON.stringify(stored));
-    toast.success("Added to the cart successfully!");
-  };
+  // using localstorage
+  // const addToCart = (product) => {
+  //   const stored = JSON.parse(localStorage.getItem("cart")) || [];
+  //   const exists = stored.find((item) => item.id === product.id);
+  //   if (exists) {
+  //     exists.quantity += 1;
+  //   } else {
+  //     stored.push({ ...product, quantity: 1 });
+  //   }
+  //   localStorage.setItem("cart", JSON.stringify(stored));
+  //   toast.success("Added to the cart successfully!");
+  // };
 
+
+    // using context api
+  const addToCart=(product)=>{
+    const it=cartItems.items.find(p=>p.title===product.title);
+    if(it){
+      it.quantity +=1;
+    }
+    else{
+       cartItems.setItems([...cartItems.items,{...product,quantity:1}]);
+    }
+    toast.success("Added to cart successfully!");
+  }
   return (
     <div className="py-6">
       <div className="bg-linear-to-r from-amber-700 to-amber-500 rounded-2xl shadow-xl px-8 py-20 mb-8 text-white">

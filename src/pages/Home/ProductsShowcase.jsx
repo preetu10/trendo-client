@@ -1,11 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import SectionHeader from "../../layout/SectionHeader";
 import axios from "axios";
 import { FaDollarSign, FaShoppingCart, FaStar } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { CartContext } from "../../context/CartContext";
 
 export default function ProductsShowcase() {
+    const cartItems=useContext(CartContext);
+    console.log(cartItems);
   const [products, setProducts] = useState([]);
   const navigate = useNavigate();
 
@@ -21,17 +24,30 @@ export default function ProductsShowcase() {
       .catch((err) => console.error(err));
   }, []);
 
-  const addToCart = (product) => {
-  const stored = JSON.parse(localStorage.getItem("cart")) || [];
-  const exists = stored.find((item) => item.id === product.id);
-  if (exists) {
-    exists.quantity += 1;
-  } else {
-    stored.push({ ...product, quantity: 1 });
+  // using localstorage
+//   const addToCart = (product) => {
+//   const stored = JSON.parse(localStorage.getItem("cart")) || [];
+//   const exists = stored.find((item) => item.id === product.id);
+//   if (exists) {
+//     exists.quantity += 1;
+//   } else {
+//     stored.push({ ...product, quantity: 1 });
+//   }
+//   localStorage.setItem("cart", JSON.stringify(stored));
+//   toast.success("Added to the cart successfully!")
+// };
+
+    // using context api
+  const addToCart=(product)=>{
+    const it=cartItems.items.find(p=>p.title===product.title);
+    if(it){
+      it.quantity +=1;
+    }
+    else{
+       cartItems.setItems([...cartItems.items,{...product,quantity:1}]);
+    }
+    toast.success("Added to cart successfully!");
   }
-  localStorage.setItem("cart", JSON.stringify(stored));
-  toast.success("Added to the cart successfully!")
-};
 if (!products) return <p className="text-center py-8">Loading products...</p>;
 
   return (

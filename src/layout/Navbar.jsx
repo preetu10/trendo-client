@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import { AiOutlineMenu } from "react-icons/ai";
 import { FaShoppingCart } from "react-icons/fa";
 import { NavLink, useNavigate } from "react-router-dom";
+import { CartContext } from "../context/CartContext";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const navigation = useNavigate();
+  const cartItems=useContext(CartContext);
+  console.log(cartItems.items.length)
 
   const navItems = [
     { name: "Home", path: "/" },
@@ -41,12 +44,14 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <button
+        <div className="">
+          <button
           onClick={() => navigation("/cart")}
-          className="text-amber-500 p-2 hover:text-white text-2xl hover:bg-amber-500 rounded-lg font-semibold"
+          className="flex flex-row items-center justify-center text-amber-500 p-2 hover:text-white text-2xl hover:bg-amber-500 rounded-lg font-semibold"
         >
-          <FaShoppingCart></FaShoppingCart>
+          <FaShoppingCart></FaShoppingCart><p className="text-amber-500">({cartItems.items.length})</p>
         </button>
+        </div>
       </div>
 
       {open && (
